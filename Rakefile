@@ -1,10 +1,12 @@
-require 'digest'
 require 'erb'
 require 'net/http'
-require 'tmpdir'
 
 # URL where our MacOS builds are located
-MACOS_BASE_URL = 'https://downloads.voxpupuli.org/mac'
+DOWNLOAD_BASE_URL = 'https://downloads.voxpupuli.org'
+# URL where our MacOS builds are located
+MACOS_BASE_URL = "#{DOWNLOAD_BASE_URL}/mac"
+# URL where the checksums of our MacOS builds are located
+MACOS_CHECKSUMS_BASE_URL = "#{DOWNLOAD_BASE_URL}/checksums/mac"
 # MacOS architectures we can support (symbolized)
 SUPPORTED_ARCHITECTURES = %i[arm64 x86_64]
 # Minimal supported MacOS version
@@ -39,16 +41,19 @@ def gather_downloads(collection)
   end
 end
 
-# Get checksum of a package
+# Get the checksum of a package from the published .sha256 sidecar
 def get_checksum(filename, collection)
-  uri = URI("#{MACOS_BASE_URL}/#{collection}")
+  uri = URI("#{MACOS_CHECKSUMS_BASE_URL}/#{collection}/#{filename}.sha256")
 
-  puts "+ Fetching and calculating checksum for #{filename} ..."
+  puts "+ Fetching checksum for #{filename} ..."
   Net::HTTP.start(uri.hostname) do |http|
-    resp = get_with_redirs(http, "#{uri.path}/#{filename}")
-    return nil unless resp.is_a? Net::HTTPSuccess
+    resp = get_with_redirs(http, uri.path)
+    raise "no checksum file for #{filename}" unless resp.is_a? Net::HTTPSuccess
 
-    Digest::SHA256.hexdigest(resp.body)
+    hash, = resp.body.to_s.strip.split(/\s+/)
+    raise "malformed checksum file for #{filename}" unless hash&.match?(/\A[0-9a-f]{64}\z/)
+
+    hash
   end
 end
 
