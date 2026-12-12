@@ -1,14 +1,16 @@
+# frozen_string_literal: true
+
 require 'erb'
 require 'net/http'
 
 # URL where our MacOS builds are located
 DOWNLOAD_BASE_URL = 'https://downloads.voxpupuli.org'
 # URL where our MacOS builds are located
-MACOS_BASE_URL = "#{DOWNLOAD_BASE_URL}/mac"
+MACOS_BASE_URL = "#{DOWNLOAD_BASE_URL}/mac".freeze
 # URL where the checksums of our MacOS builds are located
-MACOS_CHECKSUMS_BASE_URL = "#{DOWNLOAD_BASE_URL}/checksums/mac"
+MACOS_CHECKSUMS_BASE_URL = "#{DOWNLOAD_BASE_URL}/checksums/mac".freeze
 # MacOS architectures we can support (symbolized)
-SUPPORTED_ARCHITECTURES = %i[arm64 x86_64]
+SUPPORTED_ARCHITECTURES = %i[arm64 x86_64].freeze
 # Minimal supported MacOS version
 MINIMAL_MACOS_VERSION_SUPPORTED = 'ventura'
 # RE to decompose installer filename in a href
@@ -19,7 +21,7 @@ def pinfo_to_filename(pinfo)
 end
 
 def get_with_redirs(http, path, limit: 10)
-  raise 'too many HTTP redirects' if limit == 0
+  raise 'too many HTTP redirects' if limit.zero?
 
   response = http.get(path)
   return response unless response == Net::HTTPRedirection
@@ -68,34 +70,34 @@ namespace :brew do
 
     # Map pkg to a remote file name on the download server
     remote_name = {
-      'agent' => 'openvox-agent'
+      'agent' => 'openvox-agent',
     }.fetch(pkg, pkg)
 
     all_packages = gather_downloads(collection)
     my_packages = all_packages.filter { |x| x[:name] == remote_name }
-    max_version_by_arch = my_packages.group_by { |x| x[:arch] }.map do |arch, pkgs|
-      [arch, pkgs.max_by { |x| Gem::Version.new(x[:version]) }]
-    end.to_h
+    max_version_by_arch = my_packages.group_by { |x| x[:arch] }.transform_values do |pkgs|
+      pkgs.max_by { |x| Gem::Version.new(x[:version]) }
+    end
 
-    package_data = max_version_by_arch.map do |arch, pinfo|
+    package_data = max_version_by_arch.to_h do |arch, pinfo|
       filename = pinfo_to_filename(pinfo)
       [arch, pinfo.merge(
         sha256: get_checksum(filename, collection),
-        filename: filename
-      )]
-    end.to_h
+        filename: filename,
+      ),]
+    end
 
     source_stanza_erb = ERB.new(File.read(File.join(__dir__, 'templates', 'source_stanza.erb')), trim_mode: '-')
     source_stanza_content = source_stanza_erb.result_with_hash(
       base_url: "#{MACOS_BASE_URL}/#{collection}",
       remote_name: remote_name,
       minimal_macos_version_supported: MINIMAL_MACOS_VERSION_SUPPORTED,
-      package_data: package_data
+      package_data: package_data,
     )
 
     cask_erb = ERB.new(File.read(File.join(__dir__, 'templates', "#{cask}.rb.erb")), trim_mode: '-')
     cask_content = cask_erb.result_with_hash(
-      source_stanza: source_stanza_content
+      source_stanza: source_stanza_content,
     )
 
     File.write(File.join(__dir__, 'Casks', "#{cask}.rb"), cask_content)
