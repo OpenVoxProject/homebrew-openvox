@@ -1,12 +1,13 @@
-cask 'openvox8-openbolt' do
+cask "openvox8-openbolt" do
 <%= source_stanza %>
-  name 'OpenVox Openbolt'
+  name "OpenVox Openbolt"
   homepage "https://voxpupuli.org/openvox/"
+  desc "OpenVox configuration management system, orchestration tool"
 
-  conflicts_with cask: [
-    "openvox9-openbolt",
-    "puppet-bolt",
+  conflicts_with cask: %w[
+    openvox9-openbolt
+    puppet-bolt
   ]
 
-  uninstall pkgutil: 'org.voxpupuli.openbolt'
+  uninstall pkgutil: "org.voxpupuli.openbolt"
 end

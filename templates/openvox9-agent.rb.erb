@@ -1,26 +1,25 @@
-cask 'openvox9-agent' do
+cask "openvox9-agent" do
 <%= source_stanza %>
-  name 'OpenVox Agent'
+  name "OpenVox Agent"
   homepage "https://voxpupuli.org/openvox/"
+  desc "OpenVox configuration management system, agent"
 
-  conflicts_with cask: [
-    "openvox8-agent",
-    "openvox-agent-8",
-    "puppet-agent-9",
-    "puppet-agent-8",
-    "puppet-agent-7",
-    "puppet-agent-6",
-    "puppet-agent-5",
-    "puppet-agent",
+  conflicts_with cask: %w[
+    openvox-agent-8
+    openvox8-agent
+    puppet-agent
+    puppet-agent-5
+    puppet-agent-6
+    puppet-agent-7
+    puppet-agent-8
+    puppet-agent-9
   ]
 
-  uninstall launchctl: [
-                         'puppet',
-                       ],
-            pkgutil:   'org.voxpupuli.openvox-agent'
+  uninstall launchctl: "puppet",
+            pkgutil:   "org.voxpupuli.openvox-agent"
 
   zap trash: [
-               '~/.puppetlabs',
-               '/etc/puppetlabs',
-             ]
+    "/etc/puppetlabs",
+    "~/.puppetlabs",
+  ]
 end
