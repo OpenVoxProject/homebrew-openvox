@@ -1,5 +1,5 @@
-cask 'openvox8-agent' do
-  arch arm: 'arm64', intel: 'x86_64'
+cask "openvox8-agent" do
+  arch arm: "arm64", intel: "x86_64"
 
   on_ventura :or_newer do
     on_arm do
@@ -15,28 +15,30 @@ cask 'openvox8-agent' do
   depends_on macos: :ventura
 
   url "https://downloads.voxpupuli.org/mac/openvox8/openvox-agent-#{version}-1.macos.all.#{arch}.dmg"
+
   pkg "openvox-agent-#{version}-1-installer.pkg"
 
-  name 'OpenVox Agent'
+  name "OpenVox Agent"
   homepage "https://voxpupuli.org/openvox/"
+  desc "OpenVox configuration management system, agent"
 
-  conflicts_with cask: [
-    "openvox-agent-8",
-    "puppet-agent-8",
-    "puppet-agent-7",
-    "puppet-agent-6",
-    "puppet-agent-5",
-    "puppet-agent",
+  conflicts_with cask: %w[
+    openvox-agent-8
+    puppet-agent
+    puppet-agent-5
+    puppet-agent-6
+    puppet-agent-7
+    puppet-agent-8
   ]
 
-  uninstall launchctl: [
-                         'puppet',
-                         'pxp-agent',
-                       ],
-            pkgutil:   'org.voxpupuli.openvox-agent'
+  uninstall launchctl: %w[
+              puppet
+              pxp-agent
+            ],
+            pkgutil:   "org.voxpupuli.openvox-agent"
 
   zap trash: [
-               '~/.puppetlabs',
-               '/etc/puppetlabs',
-             ]
+    "/etc/puppetlabs",
+    "~/.puppetlabs",
+  ]
 end

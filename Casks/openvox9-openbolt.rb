@@ -1,5 +1,5 @@
-cask 'openvox9-openbolt' do
-  arch arm: 'arm64', intel: 'x86_64'
+cask "openvox9-openbolt" do
+  arch arm: "arm64", intel: "x86_64"
 
   on_ventura :or_newer do
     on_arm do
@@ -15,15 +15,17 @@ cask 'openvox9-openbolt' do
   depends_on macos: :ventura
 
   url "https://downloads.voxpupuli.org/mac/openvox9/openbolt-#{version}-1.macos.all.#{arch}.dmg"
+
   pkg "openbolt-#{version}-1-installer.pkg"
 
-  name 'OpenVox Openbolt'
+  name "OpenVox Openbolt"
   homepage "https://voxpupuli.org/openvox/"
+  desc "OpenVox configuration management system, orchestration tool"
 
-  conflicts_with cask: [
-    "openvox8-openbolt",
-    "puppet-bolt",
+  conflicts_with cask: %w[
+    openvox8-openbolt
+    puppet-bolt
   ]
 
-  uninstall pkgutil: 'org.voxpupuli.openbolt'
+  uninstall pkgutil: "org.voxpupuli.openbolt"
 end

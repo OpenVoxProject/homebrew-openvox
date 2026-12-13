@@ -20,6 +20,7 @@ jobs:
           - macos-15-intel
           - macos-26
           - macos-26-intel
+          - xcode-27
     env:
       HOMEBREW_LOGS: ~/homebrew-logs
       HOMEBREW_TEMP: ~/homebrew-temp
